@@ -74,6 +74,8 @@ imported source files:
 - Set [`python.pyrefly.configPath`](#pythonpyreflyconfigpath) for the workspace. For other
   editors, send `pyrefly.configPath` through [LSP initialization options](#lsp-initializationoptions).
 
+<Since version="1.4.0">
+
 ### Pyrefly binary selection
 
 By default the extension looks for a Pyrefly installed in your active Python environment and runs that, so your editor and your command line agree on a version. Nothing needs configuring for this.
@@ -106,6 +108,8 @@ Type checking itself is still per folder — the extension tells the server whic
 
 To run a different Pyrefly version for your workspace, change the interpreter for the first folder, or set `pyrefly.lspPath` explicitly.
 
+</Since>
+
 ### VSCode Extension Settings
 
 The following configuration options are IDE-specific and exposed as VSCode settings:
@@ -122,7 +126,7 @@ Controls how Pyrefly configures files not covered by a `pyrefly.toml` or `[tool.
 - `legacy`: looser preset for codebases migrating from mypy. Unlike `auto`, this is just the bare preset with no migration of any nearby mypy/pyright config.
 - `default`: Pyrefly's default behavior.
 - `strict`: additional error kinds on top of default for stricter checking.
-- `all`: enables every error kind at error severity.
+- <Since version="1.1.0">`all`: enables every error kind at error severity.</Since>
 
 The non-`auto` values force a specific preset and skip configuration detection and migration.
 
@@ -133,6 +137,8 @@ The non-`auto` values force a specific preset and skip configuration detection a
 Workspace kill switch for Pyrefly type-error diagnostics. When `true`, all errors are suppressed for files in this workspace, regardless of `pyrefly.toml` settings or preset. The status bar shows `Pyrefly (Errors Off)` and the hover explains the source. When `false` (the default), Pyrefly defers to the project's `pyrefly.toml` and any in-config `disable-type-errors-in-ide` flag. The project's committed config is authoritative.
 
 There is no override that bypasses an in-config disable. If a project ships with `disable-type-errors-in-ide = true` and you want to see errors locally, remove the flag from your `pyrefly.toml`.
+
+<Since deprecated="1.0.0">
 
 #### `python.pyrefly.displayTypeErrors` (deprecated)
 
@@ -149,11 +155,17 @@ Legacy mapping onto the new model:
 - `default` resets both new settings to their unset values (`typeCheckingMode = "auto"`, `disableTypeErrors = false`). Use it to clear a previous `force-on` / `force-off` setting.
 - `error-missing-imports` was removed in v0.64.0 and now behaves identically to `default`.
 
+</Since>
+
+<Since version="1.1.0">
+
 #### `python.analysis.diagnosticMode`
 
 **Type:** enum (`openFilesOnly`, `workspace`) &nbsp; **Default:** `"openFilesOnly"`
 
-Controls diagnostic scope. `openFilesOnly` checks open files. `workspace` publishes diagnostics for configured projects once a project file opens. Projects require `pyrefly.toml` or `[tool.pyrefly]` in `pyproject.toml`. Files outside configured projects are excluded from workspace analysis. Existing `python.pyrefly.diagnosticMode` settings remain supported and take precedence.
+Controls diagnostic scope. `openFilesOnly` checks open files. `workspace` publishes diagnostics for configured projects once a project file opens. Projects require `pyrefly.toml` or `[tool.pyrefly]` in `pyproject.toml`. Files outside configured projects are excluded from workspace analysis. Existing `python.pyrefly.diagnosticMode` settings remain supported and take precedence. Before 1.1.0, `python.pyrefly.diagnosticMode` was the only name for this setting.
+
+</Since>
 
 #### `python.pyrefly.disableLanguageServices`
 
@@ -205,6 +217,8 @@ If true, Pyrefly will sync notebook documents with the language server. Set to `
 
 Enable Pyrefly's Run/Test CodeLens actions for Python files.
 
+<Since version="1.6.0">
+
 #### `python.pyrefly.referencesCodeLens`
 
 **Type:** boolean &nbsp; **Default:** `false`
@@ -212,6 +226,8 @@ Enable Pyrefly's Run/Test CodeLens actions for Python files.
 Show best-effort reference counts above Python definitions. Select a count to show references.
 Counts can be incomplete. Indexing and a supported client are required. Notebook cells are excluded.
 Run/Test actions remain controlled by `runnableCodeLens`.
+
+</Since>
 
 #### `python.analysis.showHoverGoToLinks`
 
@@ -225,17 +241,25 @@ Controls whether hover tooltips include "Go to definition" and "Go to type defin
 
 Automatically insert parentheses when completing a function or method.
 
+<Since version="1.2.0">
+
 #### `python.analysis.autoImportCompletions`
 
 **Type:** boolean &nbsp; **Default:** `true`
 
 Controls whether completions include symbols that are not yet imported. When enabled, accepting such a completion also inserts the required import statement. Set to `false` to only complete symbols that are already in scope.
 
+</Since>
+
+<Since version="1.4.0">
+
 #### `pyrefly.pyreflyExecutable`
 
 **Type:** enum (`bundled`, `from-environment`) &nbsp; **Default:** `"from-environment"`
 
 Which Pyrefly binary the extension launches. `from-environment` uses the one installed in your active Python environment, falling back to the bundled binary when there is none. `bundled` always uses the binary shipped with the extension, whose version is tied to the extension version. See [Pyrefly binary selection](#pyrefly-binary-selection).
+
+</Since>
 
 #### `pyrefly.lspPath`
 
@@ -340,19 +364,29 @@ Every other key means exactly what the same-named [VSCode setting](#vscode-exten
 
 Absolute path to the Python interpreter whose environment (version, platform, `site-packages`) Pyrefly should use. Equivalent to [`python-interpreter-path`](../configuration#python-interpreter-path) in a config file, and ignored for files whose resolved config specifies an interpreter of its own.
 
+<Since version="1.3.0">
+
 ##### `pyrefly.extraSearchPaths`
 
 **Type:** array of strings &nbsp; **Default:** `[]`
 
 Extra directories to resolve imports from, appended to the [`search-path`](../configuration#search-path) of whatever config Pyrefly resolves for a file. Named to match Pyrefly's own `search-path`, and prefixed `extra` because the entries are added to that path rather than replacing it.
 
+</Since>
+
+<Since deprecated="1.3.0">
+
 ##### `pyrefly.extraPaths` (deprecated)
 
 **Type:** array of strings &nbsp; **Default:** `[]`
 
 :::warning
-Renamed to [`extraSearchPaths`](#pyreflyextrasearchpaths). Still accepted for backwards compatibility, and for clients already forwarding Pylance's similarly-named `python.analysis.extraPaths`.
+Renamed to [`extraSearchPaths`](#pyreflyextrasearchpaths) in 1.3.0. Still accepted for backwards compatibility, and for clients already forwarding Pylance's similarly-named `python.analysis.extraPaths`.
 :::
+
+</Since>
+
+<Since version="1.3.0">
 
 ##### `pyrefly.extraProjectExcludes`
 
@@ -368,17 +402,23 @@ Because the globs are appended, this can only ever remove files from a project �
 Excluded files are still available for import resolution: an excluded module that a checked file imports is read and analyzed, it just doesn't report its own errors. Language services (hover, go-to-definition, completions) also keep working inside excluded files. To stop resolving imports out of a directory entirely, leave it off the [`search-path`](../configuration#search-path).
 :::
 
+</Since>
+
 ##### `pyrefly.typeErrorDisplayStatusVersion`
 
 **Type:** enum (`v1`, `v2`) &nbsp; **Default:** `"v1"`
 
 Wire shape the server should use when answering [`pyrefly/textDocument/typeErrorDisplayStatus`](#custom-request-pyreflytextdocumenttypeerrordisplaystatus). See that section for the two shapes and the version-negotiation rules.
 
+<Since version="1.3.0">
+
 ##### `pyrefly.pushTypeErrorDisplayStatus`
 
 **Type:** boolean &nbsp; **Default:** `false`
 
 Opt in to the [`pyrefly/typeErrorDisplayStatusChanged`](#custom-notification-pyreflytypeerrordisplaystatuschanged) notification, which tells the client to re-request [`typeErrorDisplayStatus`](#custom-request-pyreflytextdocumenttypeerrordisplaystatus) when the build-system state changes. See that section for the notification's contract. Only meaningful alongside `typeErrorDisplayStatusVersion: "v2"`.
+
+</Since>
 
 ##### `analysis.diagnosticMode`
 
@@ -392,11 +432,15 @@ Controls [diagnostic scope](#pythonanalysisdiagnosticmode). The legacy `pyrefly.
 
 Whether the import statements Pyrefly inserts — for auto-import completions and the move-symbol / convert-module code actions — are written as absolute or relative imports. Mirrors Pylance's `python.analysis.importFormat`.
 
+<Since version="1.2.0">
+
 ##### `analysis.inlayHintDebounceMs`
 
 **Type:** number &nbsp; **Default:** `0`
 
 Debounce window in milliseconds for inlay hint requests. When the document was edited within this window, the request is deferred until editing pauses, which stops hint widths from jittering on every keystroke. `0` disables debouncing.
+
+</Since>
 
 ##### `analysis.inlayHints`
 
@@ -450,10 +494,10 @@ versioned via `initializationOptions.pyrefly.typeErrorDisplayStatusVersion`:
   extension uses V2 to render the status-bar parenthetical (e.g.
   `Pyrefly (Basic)` or `Pyrefly (Errors Off)`).
 
-  `buildSystem` reports the state of the most recent source-database
+  <Since version="1.3.0">`buildSystem` reports the state of the most recent source-database
   query if any open files have an IDE-compatible one configured. If
   no open projects have a configured build system, it will be set to
-  `null`, and clients should not render it.
+  `null`, and clients should not render it.</Since>
 
 Clients should dispatch on response shape (`typeof resp === 'string'`
 for V1, `resp.version` for V2+) so they can transparently support
@@ -467,6 +511,8 @@ client asked for. A fallback to `v1` would silently strip features
 the client explicitly requested. Clients should still defensively
 dispatch on `resp.version` so they can recognize when the server has
 clamped them down.
+
+<Since version="1.3.0">
 
 ### Custom notification: `pyrefly/typeErrorDisplayStatusChanged`
 
@@ -488,6 +534,8 @@ document and only the client knows which document it is displaying, so
 the correct reaction is to re-issue `typeErrorDisplayStatus` for the
 current file. Clients should debounce: a single rebuild sends at least a
 `building` and a `ready` transition.
+
+</Since>
 
 ## Issues?
 
