@@ -1678,6 +1678,25 @@ class BadContravariant(Generic[T_contra]):
     def get_value(self) -> T_contra: ...
 ```
 
+<Since version="1.6.0">
+
+## invalid-variance-data-field
+
+Default severity: `warn`
+
+A class's data fields make its declared variance invalid when the bases and methods alone would not.
+
+```python
+from typing import Generic, TypeVar
+
+T = TypeVar("T", covariant=True)
+
+class Box(Generic[T]):
+    value: T  # invalid-variance-data-field
+```
+
+</Since>
+
 ## invalid-yield
 
 This error arises when `yield` is used in a way that is not allowed. For example:
@@ -3357,17 +3376,19 @@ def parse(x: int) -> int:
 
 Default severity: `warn`
 
-This warning suggests covariance or contravariance for an invariant protocol
-`TypeVar` when its structural usage permits it. For example, if a protocol
-only returns `T`, the warning suggests declaring `T` as covariant. Incorrect usage
-of an explicitly covariant or contravariant `TypeVar` is reported as
-[`invalid-variance`](#invalid-variance) instead.
+This warning suggests covariance or contravariance for an explicitly declared
+protocol `TypeVar` when its structural usage permits it. If no variance-bearing
+use constrains the parameter, covariance is expected. Inferred parameters are
+not checked. Incorrect usage of an explicitly covariant or contravariant
+`TypeVar` is reported as [`invalid-variance`](#invalid-variance) instead.
 
 ```python
 from typing import Protocol, TypeVar
 
 T = TypeVar("T")
 
-class A(Protocol[T]):  # variance-mismatch: Type variable `T` in class `A` is declared as invariant, but could be covariant based on its usage
+class A(Protocol[T]):  # variance-mismatch: T could be covariant
     def f(self) -> T: ...
+
+class Empty(Protocol[T]): ...  # variance-mismatch: T could be covariant
 ```

@@ -3144,7 +3144,7 @@ The default Pyrefly configuration. Equivalent to having no preset at all.
 Enables additional error codes on top of the default for stricter checking.
 
 - Sets [`strict-callable-subtyping`](#strict-callable-subtyping) `= true`
-- Enables or raises to errors: [`bad-descriptor-inheritance`](./error-kinds.mdx#bad-descriptor-inheritance), [`bad-override-descriptor`](./error-kinds.mdx#bad-override-descriptor), [`direct-abstract-base-instantiation`](./error-kinds.mdx#direct-abstract-base-instantiation), [`implicit-any`](./error-kinds.mdx#implicit-any) (covers every implicit-`Any` sub-kind), [`instance-var-assign`](./error-kinds.mdx#instance-var-assign), [`method-assign`](./error-kinds.mdx#method-assign), [`missing-override-decorator`](./error-kinds.mdx#missing-override-decorator), [`open-unpacking`](./error-kinds.mdx#open-unpacking), [`possibly-uninitialized-attribute`](./error-kinds.mdx#possibly-uninitialized-attribute), [`potential-bad-keyword-argument`](./error-kinds.mdx#potential-bad-keyword-argument), [`property-type-mismatch`](./error-kinds.mdx#property-type-mismatch), [`unused-ignore`](./error-kinds.mdx#unused-ignore)
+- Enables or raises to errors: [`bad-descriptor-inheritance`](./error-kinds.mdx#bad-descriptor-inheritance), [`bad-override-descriptor`](./error-kinds.mdx#bad-override-descriptor), [`direct-abstract-base-instantiation`](./error-kinds.mdx#direct-abstract-base-instantiation), [`implicit-any`](./error-kinds.mdx#implicit-any) (covers every implicit-`Any` sub-kind), [`instance-var-assign`](./error-kinds.mdx#instance-var-assign), <Since version="1.6.0">[`invalid-variance-data-field`](./error-kinds.mdx#invalid-variance-data-field)</Since>, [`method-assign`](./error-kinds.mdx#method-assign), [`missing-override-decorator`](./error-kinds.mdx#missing-override-decorator), [`open-unpacking`](./error-kinds.mdx#open-unpacking), [`possibly-uninitialized-attribute`](./error-kinds.mdx#possibly-uninitialized-attribute), [`potential-bad-keyword-argument`](./error-kinds.mdx#potential-bad-keyword-argument), [`property-type-mismatch`](./error-kinds.mdx#property-type-mismatch), [`unused-ignore`](./error-kinds.mdx#unused-ignore)
 
 <Since version="1.1.0">
 
@@ -7141,6 +7141,25 @@ class BadContravariant(Generic[T_contra]):
     def get_value(self) -> T_contra: ...
 ```
 
+<Since version="1.6.0">
+
+## invalid-variance-data-field
+
+Default severity: `warn`
+
+A class's data fields make its declared variance invalid when the bases and methods alone would not.
+
+```python
+from typing import Generic, TypeVar
+
+T = TypeVar("T", covariant=True)
+
+class Box(Generic[T]):
+    value: T  # invalid-variance-data-field
+```
+
+</Since>
+
 ## invalid-yield
 
 This error arises when `yield` is used in a way that is not allowed. For example:
@@ -8820,19 +8839,21 @@ def parse(x: int) -> int:
 
 Default severity: `warn`
 
-This warning suggests covariance or contravariance for an invariant protocol
-`TypeVar` when its structural usage permits it. For example, if a protocol
-only returns `T`, the warning suggests declaring `T` as covariant. Incorrect usage
-of an explicitly covariant or contravariant `TypeVar` is reported as
-[`invalid-variance`](#invalid-variance) instead.
+This warning suggests covariance or contravariance for an explicitly declared
+protocol `TypeVar` when its structural usage permits it. If no variance-bearing
+use constrains the parameter, covariance is expected. Inferred parameters are
+not checked. Incorrect usage of an explicitly covariant or contravariant
+`TypeVar` is reported as [`invalid-variance`](#invalid-variance) instead.
 
 ```python
 from typing import Protocol, TypeVar
 
 T = TypeVar("T")
 
-class A(Protocol[T]):  # variance-mismatch: Type variable `T` in class `A` is declared as invariant, but could be covariant based on its usage
+class A(Protocol[T]):  # variance-mismatch: T could be covariant
     def f(self) -> T: ...
+
+class Empty(Protocol[T]): ...  # variance-mismatch: T could be covariant
 ```
 
 
@@ -10220,7 +10241,7 @@ kind does not make every diagnostic identical to mypy's.
 | `metaclass`                       | `invalid-inheritance`                                                       | Automatic        | Related       |                                                                                                                                                            |
 | `maybe-unrecognized-str-typeform` | `invalid-annotation` or `not-a-type`                                        | Manual           | Related       |                                                                                                                                                            |
 | `syntax`                          | `parse-error`                                                               | Automatic        | Direct-ish    | Pyrefly also has `invalid-syntax` for checker-level syntax restrictions.                                                                                   |
-| `misc`                            | No direct umbrella                                                          | Not mapped       | None          | Map the underlying scenario, not mypy's catch-all code.                                                                                                    |
+| `misc`                            | `variance-mismatch` (protocol advice only)                                  | Automatic        | Partial       | Migration defaults this advice to error and preserves explicit code overrides; there is no general `misc` umbrella.                                        |
 | `overload-cannot-match`           | `inconsistent-overload`                                                     | Manual           | Related       | No exact one-to-one rule.                                                                                                                                  |
 | `overload-overlap`                | `inconsistent-overload`                                                     | Manual           | Related       | No exact one-to-one rule.                                                                                                                                  |
 | `prop-decorator`                  | `invalid-decorator`                                                         | Manual           | Related       |                                                                                                                                                            |
@@ -11273,7 +11294,7 @@ several kinds.
 | `reportUnknownMemberType`             | `unknown-attribute-access`, `unknown-attribute-type`, `unknown-from-error`                                                                                                                                                     | Automatic        | Direct-ish   |                                                                                                                     |
 | `reportMissingParameterType`          | `implicit-any-parameter`                                                                                                                                                                           | Automatic        | Direct-ish   |                                                                                                                     |
 | `reportMissingTypeArgument`           | `implicit-any-type-argument`                                                                                                                                                                       | Automatic        | Direct-ish   |                                                                                                                     |
-| `reportInvalidTypeVarUse`             | `invalid-type-var`, `variance-mismatch`                                                                                                                                                            | Automatic        | Broad        | Includes protocol variance; single-use and unsolved checks inherit `invalid-type-var`.                                                                                                                                    |
+| `reportInvalidTypeVarUse`             | `invalid-type-var`, `variance-mismatch`                                                                                                                                                            | Automatic        | Partial      | Protocol advice uses source-mode defaults. Variance validity uses separate kinds and is not controlled by this mapping. Single-use and possibly unsolved type variables use the `invalid-type-var` sub-kinds.             |
 | `reportCallInDefaultInitializer`      | No type-checker equivalent                                                                                                                                                                         | Not mapped       | Lint         | Use Ruff `B006` or another linter.                                                                                  |
 | <Since version="1.6.0">`reportUnnecessaryIsInstance`</Since> | `redundant-type-check`                                                                                                                                                                              | Automatic        | Related      |                                                                                                                     |
 | `reportUnnecessaryCast`               | `redundant-cast`                                                                                                                                                                                   | Automatic        | Direct       |                                                                                                                     |
